@@ -2,11 +2,11 @@ import argparse
 import os
 from datetime import datetime, timezone
 
-APP_VERSION = "1.0.0"
+APP_VERSION = "2.0.0"
 SERVICE_NAME = "CampusAuth & API Gateway"
-STATUS_TITLE = "All Systems Operational"
-STATUS_MESSAGE = "Authentication and API endpoints are responding normally."
-STATUS_COLOR = "#2563eb"  # Blue
+STATUS_TITLE = "All Systems Operational — v2.0"
+STATUS_MESSAGE = "Multi-region gateway upgraded. Zero downtime detected."
+STATUS_COLOR = "#059669"  # Emerald Green
 
 
 def generate_html(env_name: str, commit_sha: str) -> str:
