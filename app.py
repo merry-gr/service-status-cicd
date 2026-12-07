@@ -1,13 +1,22 @@
 import os
 from datetime import datetime, timezone
 
-def generate_status_page():
-    env = os.getenv("DEPLOY_ENV", "LOCAL").upper()
-    version = os.getenv("APP_VERSION", "2.0.0")
-    commit_sha = os.getenv("GITHUB_SHA", "local-dev")[:7]
+SERVICE_NAME = "CampusAuth & API Gateway"
+APP_VERSION = os.getenv("APP_VERSION", "2.0.0")
+
+
+def generate_html(
+    env: str | None = None,
+    version: str | None = None,
+    commit_sha: str | None = None,
+) -> str:
+    resolved_env = (env or os.getenv("DEPLOY_ENV", "LOCAL")).upper()
+    resolved_version = version or os.getenv("APP_VERSION", APP_VERSION)
+    raw_sha = commit_sha or os.getenv("GITHUB_SHA", "local-dev")
+    short_sha = raw_sha[:7]
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
-    is_broken = "BROKEN" in version.upper()
+    is_broken = "BROKEN" in resolved_version.upper()
 
     if is_broken:
         accent = "#ef4444"
@@ -51,12 +60,12 @@ def generate_status_page():
         </div>
         """
 
-    html = f"""<!DOCTYPE html>
+    return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CampusAuth & API Gateway — Service Status</title>
+    <title>{SERVICE_NAME} — Service Status</title>
     <style>
         :root {{
             --bg: #0b1120;
@@ -221,11 +230,11 @@ def generate_status_page():
             <div class="brand">
                 <div class="logo">CA</div>
                 <div>
-                    <h1>CampusAuth & API Gateway</h1>
+                    <h1>{SERVICE_NAME}</h1>
                     <p>Real-Time Service Health & Progressive Release Portal</p>
                 </div>
             </div>
-            <span class="env-badge">ENV: {env}</span>
+            <span class="env-badge">ENV: {resolved_env}</span>
         </div>
 
         <div class="banner">
@@ -239,15 +248,15 @@ def generate_status_page():
         <div class="grid">
             <div class="stat-card">
                 <div class="stat-label">Environment</div>
-                <div class="stat-value" style="color:#60a5fa;">{env}</div>
+                <div class="stat-value" style="color:#60a5fa;">{resolved_env}</div>
             </div>
             <div class="stat-card">
                 <div class="stat-label">Release Version</div>
-                <div class="stat-value" style="color:var(--accent);">v{version}</div>
+                <div class="stat-value" style="color:var(--accent);">v{resolved_version}</div>
             </div>
             <div class="stat-card">
                 <div class="stat-label">Commit SHA</div>
-                <div class="stat-value">{commit_sha}</div>
+                <div class="stat-value">{short_sha}</div>
             </div>
             <div class="stat-card">
                 <div class="stat-label">Deployed At</div>
@@ -270,7 +279,11 @@ def generate_status_page():
 </body>
 </html>
 """
-    return html
+
+
+def generate_status_page() -> str:
+    return generate_html()
+
 
 if __name__ == "__main__":
     os.makedirs("dist", exist_ok=True)
