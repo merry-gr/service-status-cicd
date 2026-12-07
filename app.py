@@ -1,99 +1,280 @@
-import argparse
 import os
 from datetime import datetime, timezone
 
-APP_VERSION = "2.0.0"
-SERVICE_NAME = "CampusAuth & API Gateway"
-STATUS_TITLE = "All Systems Operational — v2.0"
-STATUS_MESSAGE = "Multi-region gateway upgraded. Zero downtime detected."
-STATUS_COLOR = "#059669"  # Emerald Green
-
-
-def generate_html(env_name: str, commit_sha: str) -> str:
+def generate_status_page():
+    env = os.getenv("DEPLOY_ENV", "LOCAL").upper()
+    version = os.getenv("APP_VERSION", "2.0.0")
+    commit_sha = os.getenv("GITHUB_SHA", "local-dev")[:7]
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    return f"""<!DOCTYPE html>
+
+    is_broken = "BROKEN" in version.upper()
+
+    if is_broken:
+        accent = "#ef4444"
+        accent_bg = "rgba(239, 68, 68, 0.12)"
+        accent_border = "rgba(239, 68, 68, 0.35)"
+        status_title = "Critical Service Outage"
+        status_subtitle = "Elevated error rates detected across authentication endpoints."
+        badge_text = "MAJOR OUTAGE"
+        services = [
+            ("Authentication Service (OAuth2)", "Outage", "#ef4444", "503 Error"),
+            ("Core API Gateway", "Degraded", "#f59e0b", "1,420 ms"),
+            ("Student Database Cluster", "Operational", "#10b981", "99.95%"),
+            ("Notification Worker", "Operational", "#10b981", "Active"),
+        ]
+    else:
+        accent = "#10b981"
+        accent_bg = "rgba(16, 185, 129, 0.12)"
+        accent_border = "rgba(16, 185, 129, 0.35)"
+        status_title = "All Systems Operational"
+        status_subtitle = "All platform microservices and API gateways are running smoothly."
+        badge_text = "OPERATIONAL"
+        services = [
+            ("Authentication Service (OAuth2)", "Operational", "#10b981", "99.98% uptime"),
+            ("Core API Gateway", "Operational", "#10b981", "42 ms latency"),
+            ("Student Database Cluster", "Operational", "#10b981", "99.95% uptime"),
+            ("Notification Worker", "Operational", "#10b981", "Active"),
+        ]
+
+    services_html = ""
+    for name, state, color, metric in services:
+        services_html += f"""
+        <div class="service-row">
+            <div class="service-info">
+                <span class="dot" style="background:{color}; box-shadow: 0 0 8px {color};"></span>
+                <span class="service-name">{name}</span>
+            </div>
+            <div class="service-meta">
+                <span class="metric">{metric}</span>
+                <span class="state-pill" style="color:{color}; border-color:{color}44; background:{color}15;">{state}</span>
+            </div>
+        </div>
+        """
+
+    html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{SERVICE_NAME} - Status ({env_name.upper()})</title>
+    <title>CampusAuth & API Gateway — Service Status</title>
     <style>
+        :root {{
+            --bg: #0b1120;
+            --card: #111827;
+            --card-hover: #162033;
+            --border: #1f2937;
+            --text: #f3f4f6;
+            --muted: #9ca3af;
+            --accent: {accent};
+        }}
+        * {{ box-sizing: border-box; margin: 0; padding: 0; }}
         body {{
-            font-family: system-ui, -apple-system, sans-serif;
-            background: #f1f5f9;
-            color: #0f172a;
-            padding: 3rem 1.5rem;
-            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            background: radial-gradient(circle at top, #172036 0%, var(--bg) 60%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 36px 20px;
+            display: flex;
+            justify-content: center;
         }}
-        .card {{
-            max-width: 640px;
-            margin: auto;
-            background: #ffffff;
-            border-radius: 14px;
-            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-            overflow: hidden;
+        .container {{
+            width: 100%;
+            max-width: 820px;
         }}
-        .header {{
-            background: {STATUS_COLOR};
-            color: #ffffff;
-            padding: 1.75rem;
+        .topbar {{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
         }}
-        .badge {{
-            display: inline-block;
-            background: rgba(255, 255, 255, 0.22);
-            padding: 0.25rem 0.75rem;
+        .brand {{
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }}
+        .logo {{
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #3b82f6, #10b981);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 18px;
+            color: white;
+        }}
+        .brand h1 {{ font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }}
+        .brand p {{ font-size: 0.82rem; color: var(--muted); }}
+        .env-badge {{
+            padding: 6px 14px;
             border-radius: 999px;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             font-weight: 700;
+            letter-spacing: 0.06em;
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #60a5fa;
+        }}
+        .banner {{
+            background: {accent_bg};
+            border: 1px solid {accent_border};
+            border-radius: 16px;
+            padding: 24px 28px;
+            margin-bottom: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }}
+        .banner h2 {{
+            font-size: 1.45rem;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }}
+        .banner p {{ color: var(--muted); font-size: 0.92rem; }}
+        .status-pill {{
+            background: var(--accent);
+            color: #061018;
+            font-weight: 800;
+            font-size: 0.78rem;
+            padding: 7px 14px;
+            border-radius: 999px;
+            letter-spacing: 0.05em;
+        }}
+        .grid {{
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }}
+        .stat-card {{
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 18px;
+        }}
+        .stat-label {{
+            font-size: 0.75rem;
             text-transform: uppercase;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            margin-bottom: 6px;
         }}
-        h1 {{
-            margin: 0.75rem 0 0.35rem;
-            font-size: 1.65rem;
+        .stat-value {{
+            font-size: 1.05rem;
+            font-weight: 700;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         }}
-        .subtitle {{
-            margin: 0;
-            opacity: 0.95;
-            font-size: 0.98rem;
+        .panel {{
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 22px;
         }}
-        .content {{
-            padding: 1.75rem;
-            line-height: 1.7;
+        .panel-header {{
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            justify-content: space-between;
+            color: #e5e7eb;
         }}
-        .meta-row {{
-            margin: 0.45rem 0;
+        .service-row {{
+            padding: 15px 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.15s;
         }}
-        code {{
-            background: #e2e8f0;
-            padding: 0.2rem 0.45rem;
-            border-radius: 5px;
-            font-size: 0.9rem;
+        .service-row:last-child {{ border-bottom: none; }}
+        .service-row:hover {{ background: var(--card-hover); }}
+        .service-info {{ display: flex; align-items: center; gap: 12px; }}
+        .dot {{ width: 10px; height: 10px; border-radius: 50%; display: inline-block; }}
+        .service-name {{ font-weight: 500; font-size: 0.95rem; }}
+        .service-meta {{ display: flex; align-items: center; gap: 14px; }}
+        .metric {{ font-size: 0.82rem; color: var(--muted); font-family: monospace; }}
+        .state-pill {{
+            font-size: 0.76rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid;
+        }}
+        .footer {{
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.8rem;
+            margin-top: 12px;
         }}
     </style>
 </head>
 <body>
-    <div class="card">
-        <div class="header">
-            <span class="badge">Environment: {env_name}</span>
-            <h1>{STATUS_TITLE}</h1>
-            <p class="subtitle">{STATUS_MESSAGE}</p>
+    <div class="container">
+        <div class="topbar">
+            <div class="brand">
+                <div class="logo">CA</div>
+                <div>
+                    <h1>CampusAuth & API Gateway</h1>
+                    <p>Real-Time Service Health & Progressive Release Portal</p>
+                </div>
+            </div>
+            <span class="env-badge">ENV: {env}</span>
         </div>
-        <div class="content">
-            <div class="meta-row"><strong>Service:</strong> <code>{SERVICE_NAME}</code></div>
-            <div class="meta-row"><strong>Release Version:</strong> <code>{APP_VERSION}</code></div>
-            <div class="meta-row"><strong>Commit SHA:</strong> <code>{commit_sha}</code></div>
-            <div class="meta-row"><strong>Last Updated:</strong> {timestamp}</div>
+
+        <div class="banner">
+            <div>
+                <h2>{status_title}</h2>
+                <p>{status_subtitle}</p>
+            </div>
+            <span class="status-pill">{badge_text}</span>
+        </div>
+
+        <div class="grid">
+            <div class="stat-card">
+                <div class="stat-label">Environment</div>
+                <div class="stat-value" style="color:#60a5fa;">{env}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Release Version</div>
+                <div class="stat-value" style="color:var(--accent);">v{version}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Commit SHA</div>
+                <div class="stat-value">{commit_sha}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Deployed At</div>
+                <div class="stat-value" style="font-size:0.88rem;">{timestamp}</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <span>Core Infrastructure & Microservices</span>
+                <span style="color:var(--muted); font-weight:400; font-size:0.82rem;">4 Monitored Components</span>
+            </div>
+            {services_html}
+        </div>
+
+        <div class="footer">
+            Automated CI/CD Pipeline &bull; Build &rarr; Review &rarr; Staging &rarr; Production Approval
         </div>
     </div>
 </body>
 </html>
 """
-
+    return html
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--env", default=os.getenv("DEPLOY_ENV", "local"))
-    parser.add_argument("--sha", default=os.getenv("CI_COMMIT_SHORT_SHA", "0000000"))
-    args = parser.parse_args()
-    print(generate_html(args.env, args.sha))
+    os.makedirs("dist", exist_ok=True)
+    output_path = os.path.join("dist", "index.html")
+    with open(output_path, "w", encoding="utf-8") as f:
+        f.write(generate_status_page())
+    print(f"Generated {output_path} successfully.")
