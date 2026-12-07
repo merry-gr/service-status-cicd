@@ -273,7 +273,7 @@ def generate_html(
         </div>
 
         <div class="footer">
-            Automated CI/CD Pipeline &bull; Build &rarr; Review &rarr; Staging &rarr; Production Approval
+            Automated CI/CD Pipeline (v2.0.0) &bull; Build &rarr; Review &rarr; Staging &rarr; Production Approval
         </div>
     </div>
 </body>
