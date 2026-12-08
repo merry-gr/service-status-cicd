@@ -24,7 +24,7 @@ jobs:
       - name: Generate base status artifact
         run: |
           mkdir -p build_output
-          python app.py --env "build-artifact" --sha "${{ github.sha }}" > build_output/index.html
+          python -c "from app import generate_html; print(generate_html(env='build-artifact', commit_sha='${{ github.sha }}'))" > build_output/index.html
       - uses: actions/upload-artifact@v4
         with:
           name: base-status-site
@@ -47,7 +47,7 @@ jobs:
       - name: Generate Review preview page
         run: |
           mkdir -p review_site
-          python app.py --env "review/${{ github.head_ref }}" --sha "${{ github.sha }}" > review_site/index.html
+          python -c "from app import generate_html; print(generate_html(env='review/${{ github.head_ref }}', commit_sha='${{ github.sha }}'))" > review_site/index.html
       - uses: actions/upload-artifact@v4
         with:
           name: review-preview
@@ -67,7 +67,7 @@ jobs:
       - name: Generate Staging status page
         run: |
           mkdir -p staging_site
-          python app.py --env "staging" --sha "${{ github.sha }}" > staging_site/index.html
+          python -c "from app import generate_html; print(generate_html(env='staging', commit_sha='${{ github.sha }}'))" > staging_site/index.html
       - uses: actions/upload-artifact@v4
         with:
           name: staging-site
@@ -87,7 +87,7 @@ jobs:
       - name: Generate Production status page
         run: |
           mkdir -p public
-          python app.py --env "production" --sha "${{ github.sha }}" > public/index.html
+          python -c "from app import generate_html; print(generate_html(env='production', commit_sha='${{ github.sha }}'))" > public/index.html
       - name: Publish to gh-pages
         uses: peaceiris/actions-gh-pages@v4
         with:
