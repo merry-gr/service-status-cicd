@@ -18,5 +18,10 @@
     "name": "Notification Worker",
     "uptime": "99.91% uptime",
     "status": "Operational"
+  },
+  {
+    "name": "Amira",
+    "uptime": "90.91% uptime",
+    "status": "Manel"
   }
 ]
