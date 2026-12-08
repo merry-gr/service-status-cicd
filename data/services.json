@@ -23,5 +23,10 @@
     "name": "CI/CD Runner",
     "uptime": "98.40% uptime",
     "status": "Degraded"
+  },
+   {
+    "name": "AI",
+    "uptime": "98.40% uptime",
+    "status": "  Oprational"
   }
 ]
