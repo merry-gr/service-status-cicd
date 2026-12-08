@@ -19,14 +19,14 @@
     "uptime": "99.91% uptime",
     "status": "Operational"
   },
- {
+  {
     "name": "CI/CD Runner",
     "uptime": "98.40% uptime",
     "status": "Degraded"
   },
-   {
+  {
     "name": "AI",
-    "uptime": "98.40% uptime",
-    "status": "  Oprational"
+    "uptime": "99.90% uptime",
+    "status": "Operational"
   }
 ]
