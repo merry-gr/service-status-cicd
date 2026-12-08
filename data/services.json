@@ -19,9 +19,9 @@
     "uptime": "99.91% uptime",
     "status": "Operational"
   },
-  {
-    "name": "Amira",
-    "uptime": "90.91% uptime",
-    "status": "Manel"
+ {
+    "name": "CI/CD Runner",
+    "uptime": "98.40% uptime",
+    "status": "Degraded"
   }
 ]
