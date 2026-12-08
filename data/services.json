@@ -18,10 +18,13 @@
     "name": "Notification Worker",
     "uptime": "99.91% uptime",
     "status": "Operational"
+<<<<<<< HEAD
   },
  {
     "name": "CI/CD Runner",
     "uptime": "98.40% uptime",
     "status": "Degraded"
+=======
+>>>>>>> 2c7079e (Revert "Add new service 'Amira' to services.json")
   }
 ]
