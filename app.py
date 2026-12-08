@@ -254,7 +254,7 @@ def generate_html(
             <div class="brand">
                 <div class="logo">CA</div>
                 <div>
-                    <h1>{html.escape(SERVICE_NAME)}</h1>
+                    <h1>{SERVICE_NAME}</h1>
                     <p>Real-Time Service Health &amp; Progressive Release Portal</p>
                 </div>
             </div>
