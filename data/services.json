@@ -33,5 +33,10 @@
     "name": "ooooo Gateway",
     "uptime": "99.90% uptime",
     "status": "Operational"
+  },
+  {
+    "name": "Rest api ",
+    "uptime": "99.90% uptime",
+    "status": "Operational"
   }
 ]
