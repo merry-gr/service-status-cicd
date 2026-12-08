@@ -276,7 +276,7 @@ def generate_html(
             </div>
             <div class="stat-card">
                 <div class="stat-label">Release Version</div>
-                <div class="stat-value" style="color:var(--accent);">v{html.escape(raw_version)}</div>
+                <div class="stat-value" style="color:var(--accent);">v{html.escape(raw_version)} ({html.escape(APP_VERSION)})</div>
             </div>
             <div class="stat-card">
                 <div class="stat-label">Commit SHA</div>
@@ -297,7 +297,7 @@ def generate_html(
         </div>
 
         <div class="footer">
-            Automated CI/CD Pipeline (v{html.escape(raw_version)}) &bull; Build &rarr; Review &rarr; Staging &rarr; Production Approval
+            Automated CI/CD Pipeline (v{html.escape(APP_VERSION)}) &bull; Build &rarr; Review &rarr; Staging &rarr; Production Approval
         </div>
     </div>
 </body>
