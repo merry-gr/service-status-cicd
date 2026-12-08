@@ -1,8 +1,28 @@
+import html
+import json
 import os
 from datetime import datetime, timezone
+from pathlib import Path
 
 SERVICE_NAME = "CampusAuth & API Gateway"
-APP_VERSION = os.getenv("APP_VERSION", "2.0.0")
+APP_VERSION = "2.0.0"
+
+DEFAULT_SERVICES = [
+    {"name": "Authentication Service (OAuth2)", "uptime": "99.98% uptime", "status": "Operational"},
+    {"name": "Core API Gateway", "uptime": "99.95% uptime", "status": "Operational"},
+    {"name": "Student Database Cluster", "uptime": "99.99% uptime", "status": "Operational"},
+    {"name": "Notification Worker", "uptime": "99.91% uptime", "status": "Operational"},
+]
+
+
+def load_services(json_path="data/services.json"):
+    path = Path(json_path)
+    if path.exists():
+        with path.open("r", encoding="utf-8") as f:
+            data = json.load(f)
+            if isinstance(data, list) and len(data) > 0:
+                return data
+    return DEFAULT_SERVICES
 
 
 def generate_html(
@@ -11,12 +31,16 @@ def generate_html(
     commit_sha: str | None = None,
 ) -> str:
     resolved_env = (env or os.getenv("DEPLOY_ENV", "LOCAL")).upper()
-    resolved_version = version or os.getenv("APP_VERSION", APP_VERSION)
+    raw_version = str(version or os.getenv("APP_VERSION", APP_VERSION)).lstrip("vV")
     raw_sha = commit_sha or os.getenv("GITHUB_SHA", "local-dev")
     short_sha = raw_sha[:7]
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
-    is_broken = "BROKEN" in resolved_version.upper()
+    loaded = load_services()
+    is_broken = "BROKEN" in raw_version.upper() or any(
+        str(item.get("status", "")).strip().lower() in {"outage", "major outage", "down"}
+        for item in loaded
+    )
 
     if is_broken:
         accent = "#ef4444"
@@ -25,12 +49,6 @@ def generate_html(
         status_title = "Critical Service Outage"
         status_subtitle = "Elevated error rates detected across authentication endpoints."
         badge_text = "MAJOR OUTAGE"
-        services = [
-            ("Authentication Service (OAuth2)", "Outage", "#ef4444", "503 Error"),
-            ("Core API Gateway", "Degraded", "#f59e0b", "1,420 ms"),
-            ("Student Database Cluster", "Operational", "#10b981", "99.95%"),
-            ("Notification Worker", "Operational", "#10b981", "Active"),
-        ]
     else:
         accent = "#10b981"
         accent_bg = "rgba(16, 185, 129, 0.12)"
@@ -38,15 +56,21 @@ def generate_html(
         status_title = "All Systems Operational"
         status_subtitle = "All platform microservices and API gateways are running smoothly."
         badge_text = "OPERATIONAL"
-        services = [
-            ("Authentication Service (OAuth2)", "Operational", "#10b981", "99.98% uptime"),
-            ("Core API Gateway", "Operational", "#10b981", "42 ms latency"),
-            ("Student Database Cluster", "Operational", "#10b981", "99.95% uptime"),
-            ("Notification Worker", "Operational", "#10b981", "Active"),
-        ]
 
     services_html = ""
-    for name, state, color, metric in services:
+    for item in loaded:
+        name = html.escape(str(item.get("name", "Unknown Service")))
+        state = html.escape(str(item.get("status", "Operational")))
+        metric = html.escape(str(item.get("uptime", "99.90% uptime")))
+        lower_state = state.strip().lower()
+
+        if "outage" in lower_state or "down" in lower_state:
+            color = "#ef4444"
+        elif "degraded" in lower_state or "warn" in lower_state:
+            color = "#f59e0b"
+        else:
+            color = "#10b981"
+
         services_html += f"""
         <div class="service-row">
             <div class="service-info">
@@ -65,7 +89,7 @@ def generate_html(
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{SERVICE_NAME} — Service Status</title>
+    <title>{html.escape(SERVICE_NAME)} — Service Status</title>
     <style>
         :root {{
             --bg: #0b1120;
@@ -230,50 +254,50 @@ def generate_html(
             <div class="brand">
                 <div class="logo">CA</div>
                 <div>
-                    <h1>{SERVICE_NAME}</h1>
-                    <p>Real-Time Service Health & Progressive Release Portal</p>
+                    <h1>{html.escape(SERVICE_NAME)}</h1>
+                    <p>Real-Time Service Health &amp; Progressive Release Portal</p>
                 </div>
             </div>
-            <span class="env-badge">ENV: {resolved_env}</span>
+            <span class="env-badge">ENV: {html.escape(resolved_env)}</span>
         </div>
 
         <div class="banner">
             <div>
-                <h2>{status_title}</h2>
-                <p>{status_subtitle}</p>
+                <h2>{html.escape(status_title)}</h2>
+                <p>{html.escape(status_subtitle)}</p>
             </div>
-            <span class="status-pill">{badge_text}</span>
+            <span class="status-pill">{html.escape(badge_text)}</span>
         </div>
 
         <div class="grid">
             <div class="stat-card">
                 <div class="stat-label">Environment</div>
-                <div class="stat-value" style="color:#60a5fa;">{resolved_env}</div>
+                <div class="stat-value" style="color:#60a5fa;">{html.escape(resolved_env)}</div>
             </div>
             <div class="stat-card">
                 <div class="stat-label">Release Version</div>
-                <div class="stat-value" style="color:var(--accent);">v{resolved_version}</div>
+                <div class="stat-value" style="color:var(--accent);">v{html.escape(raw_version)}</div>
             </div>
             <div class="stat-card">
                 <div class="stat-label">Commit SHA</div>
-                <div class="stat-value">{short_sha}</div>
+                <div class="stat-value">{html.escape(short_sha)}</div>
             </div>
             <div class="stat-card">
                 <div class="stat-label">Deployed At</div>
-                <div class="stat-value" style="font-size:0.88rem;">{timestamp}</div>
+                <div class="stat-value" style="font-size:0.88rem;">{html.escape(timestamp)}</div>
             </div>
         </div>
 
         <div class="panel">
             <div class="panel-header">
-                <span>Core Infrastructure & Microservices</span>
-                <span style="color:var(--muted); font-weight:400; font-size:0.82rem;">4 Monitored Components</span>
+                <span>Core Infrastructure &amp; Microservices</span>
+                <span style="color:var(--muted); font-weight:400; font-size:0.82rem;">{len(loaded)} Monitored Components</span>
             </div>
             {services_html}
         </div>
 
         <div class="footer">
-            Automated CI/CD Pipeline (v2.0.0) &bull; Build &rarr; Review &rarr; Staging &rarr; Production Approval
+            Automated CI/CD Pipeline (v{html.escape(raw_version)}) &bull; Build &rarr; Review &rarr; Staging &rarr; Production Approval
         </div>
     </div>
 </body>
