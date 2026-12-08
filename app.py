@@ -289,5 +289,5 @@ if __name__ == "__main__":
     os.makedirs("dist", exist_ok=True)
     output_path = os.path.join("dist", "index.html")
     with open(output_path, "w", encoding="utf-8") as f:
-        f.write(generate_status_page())
+        f.write(generate_html())
     print(f"Generated {output_path} successfully.")
