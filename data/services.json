@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Authentication Service (OAuth2)",
+    "uptime": "99.98% uptime",
+    "status": "Operational"
+  },
+  {
+    "name": "Core API Gateway",
+    "uptime": "99.95% uptime",
+    "status": "Operational"
+  },
+  {
+    "name": "Student Database Cluster",
+    "uptime": "99.99% uptime",
+    "status": "Operational"
+  },
+  {
+    "name": "Notification Worker",
+    "uptime": "99.91% uptime",
+    "status": "Operational"
+  }
+]
