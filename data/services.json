@@ -38,5 +38,10 @@
     "name": "Rest api ",
     "uptime": "99.90% uptime",
     "status": "Outage"
+  },
+  {
+    "name": "amira ",
+    "uptime": "99.90% uptime",
+    "status": "Operational"
   }
 ]
